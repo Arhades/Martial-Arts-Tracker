@@ -258,9 +258,12 @@ export async function getAllMeta() {
 }
 
 export async function seedIfEmpty() {
-  const alreadySeeded = await getMeta('seeded', false);
-  const existingDiscs = await getAll('disciplines');
-  if (alreadySeeded && existingDiscs.length > 0) return;
+  const [alreadySeeded, existingDiscs, existingCats] = await Promise.all([
+    getMeta('seeded', false),
+    getAll('disciplines'),
+    getAll('technique_categories')
+  ]);
+  if (alreadySeeded && existingDiscs.length > 0 && existingCats.length > 0) return;
 
   const db = await openDB();
   const tx = db.transaction(['disciplines', 'technique_categories', 'meta'], 'readwrite');
@@ -272,7 +275,6 @@ export async function seedIfEmpty() {
     }
   }
 
-  const existingCats = await getAll('technique_categories');
   if (existingCats.length === 0) {
     const catStore = tx.objectStore('technique_categories');
     for (const c of DEFAULT_CATEGORIES) {

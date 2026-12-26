@@ -139,7 +139,22 @@ async function init() {
     registerServiceWorker();
   } catch (err) {
     console.error('MatLog failed to initialize:', err);
-    mainEl.innerHTML = `<div class="card"><div class="alert-title" style="color:var(--bad)">Failed to open local storage</div><p class="small muted">Please allow IndexedDB in your browser settings and reload.</p></div>`;
+    const card = document.createElement('div');
+    card.className = 'card';
+    const title = document.createElement('div');
+    title.className = 'alert-title';
+    title.style.color = 'var(--bad)';
+    title.textContent = 'Failed to open local storage';
+    const hint = document.createElement('p');
+    hint.className = 'small muted';
+    hint.textContent = 'Please allow IndexedDB in your browser settings and reload.';
+    const detail = document.createElement('p');
+    detail.className = 'xs subtle';
+    detail.style.fontFamily = 'var(--font-mono)';
+    detail.style.wordBreak = 'break-word';
+    detail.textContent = err?.message || String(err);
+    card.append(title, hint, detail);
+    mainEl.replaceChildren(card);
   }
 }
 
